@@ -1,4 +1,4 @@
-import { createWebHistory, createWebHashHistory, createRouter } from 'vue-router'
+import { createWebHistory, createRouter } from 'vue-router'
 import Layout from '@/layout'
 
 /**
@@ -94,7 +94,7 @@ export const constantRoutes = [
 ]
 
 const router = createRouter({
-  history: createWebHashHistory(import.meta.env.VITE_APP_ROUTER_PREFIX),
+  history: createWebHistory(import.meta.env.VITE_APP_ROUTER_PREFIX),
   routes: constantRoutes,
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) {

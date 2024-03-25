@@ -22,7 +22,7 @@
         </el-table-column>
 				<el-table-column label="数量" align="center" prop="orderQuantity" width="300">
           <template #default="scope">
-            <el-input v-model="scope.row.orderQuantity"></el-input>
+            <el-input-number v-model="scope.row.orderQuantity" :min="0"></el-input-number>
           </template>
         </el-table-column>
 			</el-table>

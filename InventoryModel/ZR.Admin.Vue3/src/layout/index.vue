@@ -53,18 +53,9 @@ const showFooter = computed(() => settingsStore.showFooter)
 // appMain 模块 start
 const route = useRoute()
 useTagsViewStore().addCachedView(route)
-const cachedViews = computed(() => {
-  usePermissionStore()
-    .generateRoutes()
-    .then((accessRoutes) => {
-      accessRoutes.forEach((route) => {
-        route.children.forEach((child) => {
-          useTagsViewStore().addCachedView(child)
-        })
-      })
-
-      return useTagsViewStore().cachedViews
-  })
+const cachedViews = ref(null)
+cachedViews.value = computed(() => {
+    return useTagsViewStore().cachedViews
 })
 //appMain 模块结束
 
@@ -78,6 +69,8 @@ const { width } = useWindowSize()
 const WIDTH = 792 // refer to Bootstrap's responsive design
 
 watchEffect(() => {
+  cachedViews.value = useTagsViewStore().addCachedView(route)
+
   if (width.value - 1 < WIDTH) {
     appStore.toggleDevice('mobile')
     // useAppStore().closeSideBar()

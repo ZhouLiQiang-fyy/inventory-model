@@ -38,6 +38,7 @@ import iframeToggle from './components/IframeToggle/index'
 import useAppStore from '@/store/modules/app'
 import useSettingsStore from '@/store/modules/settings'
 import useTagsViewStore from '@/store/modules/tagsView'
+import usePermissionStore from '@/store/modules/permission'
 const appStore = useAppStore()
 
 const dev = import.meta.env.DEV
@@ -53,7 +54,17 @@ const showFooter = computed(() => settingsStore.showFooter)
 const route = useRoute()
 useTagsViewStore().addCachedView(route)
 const cachedViews = computed(() => {
-  return useTagsViewStore().cachedViews
+  usePermissionStore()
+    .generateRoutes()
+    .then((accessRoutes) => {
+      accessRoutes.forEach((route) => {
+        route.children.forEach((child) => {
+          useTagsViewStore().addCachedView(child)
+        })
+      })
+
+      return useTagsViewStore().cachedViews
+  })
 })
 //appMain 模块结束
 

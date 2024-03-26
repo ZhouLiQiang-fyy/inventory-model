@@ -66,7 +66,7 @@ namespace ZR.ServiceCore.Inventory.Models
         [SugarColumn(ColumnName = "F_RDIR_TH")]
         public string FRdirTh { get; set; }
         /// <summary>
-        ///  
+        /// 车型代码
         /// 默认值: ('')
         ///</summary>
         [SugarColumn(ColumnName = "F_RDIR_CXDM")]

@@ -1,4 +1,5 @@
-﻿using Infrastructure.Attribute;
+﻿using Infrastructure;
+using Infrastructure.Attribute;
 using ZR.Model;
 using ZR.Repository;
 using ZR.ServiceCore.Inventory.Models;
@@ -20,6 +21,8 @@ namespace ZR.ServiceCore.Inventory.Services
         public PagedInfo<InventoryModelDto> GetInventoryModelHaveBomList(List<OrderDto> orderDtos, PagerInfo pagerInfo)
         {
             List<InventoryModelDto> datas = GetInventoryModels(orderDtos);
+
+            InsertRecordHaveBom(datas);
 
             return datas.ListToPage(pagerInfo);
         }
@@ -70,7 +73,7 @@ namespace ZR.ServiceCore.Inventory.Services
                     TreeIndex = treeIndex,
                     Material = b.Fnumber,
                     MaterialName = c.Fname,
-                    IsDull = "",
+                    IsDull = SqlFunc.IF(c.FRdirCxdm == "呆滞").Return("是").End("否"),
                     InventoryQty = SqlFunc.IF(string.IsNullOrEmpty(d.Fbaseqty.ToString())).Return(0)
                             .End(d.Fbaseqty),
                     Menge = 1,
@@ -109,7 +112,7 @@ namespace ZR.ServiceCore.Inventory.Services
                         TreeIndex = treeIndex,
                         Material = b.Fnumber,
                         MaterialName = c.Fname,
-                        IsDull = "",
+                        IsDull = SqlFunc.IF(c.FRdirCxdm == "呆滞").Return("是").End("否"),
                         InventoryQty = SqlFunc.IF(string.IsNullOrEmpty(d.Fbaseqty.ToString())).Return(0)
                             .End(d.Fbaseqty),
                         Menge = a.Fnumerator / a.Fdenominator,
@@ -266,6 +269,64 @@ namespace ZR.ServiceCore.Inventory.Services
                 foreach (var child in node.Children)
                 {
                     TraverseTreeHaveBom(child, excelData);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 有BOM查询后插入库存模型记录表
+        /// </summary>
+        /// <param name="datas"></param>
+        private void InsertRecordHaveBom(List<InventoryModelDto> datas)
+        {
+            List<T_RCD_INVENTORYMODEL> excelData = new List<T_RCD_INVENTORYMODEL>();
+
+            // 开始遍历树形结构  
+            foreach (var data in datas)
+            {
+                string groupId = Guid.NewGuid().ToString("N");
+                GetRecordHaveBom(data, excelData, groupId);
+            }
+
+            int num = Context.Insertable<T_RCD_INVENTORYMODEL>(excelData).ExecuteCommand();
+        }
+
+        /// <summary>
+        /// 有BOM查询后递归获取记录
+        /// </summary>
+        /// <param name="node"></param>
+        /// <param name="excelData"></param>
+        /// <param name="groupId"></param>
+        private void GetRecordHaveBom(InventoryModelDto node, List<T_RCD_INVENTORYMODEL> excelData, string groupId)
+        {
+            T_RCD_INVENTORYMODEL currentRow = new T_RCD_INVENTORYMODEL();
+            currentRow.Id = Guid.NewGuid().ToString("N");
+            currentRow.GroupID = groupId;
+            currentRow.TreeIndex = node.TreeIndex;
+            currentRow.Material = node.Material;
+            currentRow.MaterialName = node.MaterialName;
+            currentRow.IsDull = node.IsDull;
+            currentRow.TotalDemand = node.TotalDemand;
+            currentRow.InventoryQty = node.InventoryQty;
+            currentRow.Menge = node.Menge;
+            currentRow.UnitPrice = node.UnitPrice;
+            currentRow.Unit = node.Unit;
+            currentRow.Warehouse = node.Warehouse;
+            currentRow.Organization = node.Organization;
+            currentRow.EntryTime = node.EntryTime;
+            currentRow.AdditionalPurchaseQuantity = node.AdditionalPurchaseQuantity;
+            currentRow.AdditionalPurchaseCost = node.AdditionalPurchaseCost;
+            currentRow.CreateUser = App.UserName;
+            currentRow.CreateTime = DateTime.Now;
+
+            excelData.Add(currentRow);
+
+            // 遍历子节点
+            if (node.Children != null)
+            {
+                foreach (var child in node.Children)
+                {
+                    GetRecordHaveBom(child, excelData, groupId);
                 }
             }
         }

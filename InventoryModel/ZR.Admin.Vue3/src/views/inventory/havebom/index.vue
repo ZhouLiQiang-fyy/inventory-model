@@ -48,7 +48,7 @@
       <el-table-column label="单价" align="center" prop="unitPrice"></el-table-column>
       <el-table-column label="单位" align="center" prop="unit"></el-table-column>
       <el-table-column label="仓库" align="center" prop="warehouse"></el-table-column>
-      <el-table-column label="组织" align="center" prop="organization"></el-table-column>
+      <el-table-column label="组织" align="center" prop="organization" width="180"></el-table-column>
       <el-table-column label="入库日期" align="center" prop="entryTime"></el-table-column>
       <el-table-column label="额外采购数量" align="center" prop="additionalPurchaseQuantity"></el-table-column>
       <el-table-column label="额外采购费用" align="center" prop="additionalPurchaseCost"></el-table-column>

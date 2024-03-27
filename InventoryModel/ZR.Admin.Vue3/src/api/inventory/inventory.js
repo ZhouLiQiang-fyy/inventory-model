@@ -16,3 +16,20 @@ export function exportToExcelHaveBom(query) {
 		method: 'get'
 	})
 }
+
+// 获取无BOM查询下拉数据源
+export function getDropDownListNotHaveBom() {
+	return request({
+		url: '/inventory/GetDropDownListNotHaveBom',
+		method: 'get'
+	})
+}
+
+// 查询无BOM库存模型
+export function getNotHaveBomInventoryModelList(query) {
+	return request({
+		url: '/inventory/GetNotHaveBomInventoryModelList',
+		method: 'get',
+		params: query
+	})
+}

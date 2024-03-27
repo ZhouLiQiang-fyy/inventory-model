@@ -1,5 +1,6 @@
 ﻿using Infrastructure;
 using Infrastructure.Attribute;
+using Newtonsoft.Json.Linq;
 using ZR.Model;
 using ZR.Repository;
 using ZR.ServiceCore.Inventory.Models;
@@ -18,9 +19,9 @@ namespace ZR.ServiceCore.Inventory.Services
         /// <param name="orderDtos"></param>
         /// <param name="pagerInfo"></param>
         /// <returns></returns>
-        public PagedInfo<InventoryModelDto> GetInventoryModelHaveBomList(List<OrderDto> orderDtos, PagerInfo pagerInfo)
+        public PagedInfo<InventoryModelHaveBomDto> GetInventoryModelHaveBomList(List<OrderDto> orderDtos, PagerInfo pagerInfo)
         {
-            List<InventoryModelDto> datas = GetInventoryModels(orderDtos);
+            List<InventoryModelHaveBomDto> datas = GetInventoryModels(orderDtos);
 
             InsertRecordHaveBom(datas);
 
@@ -32,9 +33,9 @@ namespace ZR.ServiceCore.Inventory.Services
         /// </summary>
         /// <param name="orderDtos"></param>
         /// <returns></returns>
-        private List<InventoryModelDto> GetInventoryModels(List<OrderDto> orderDtos)
+        private List<InventoryModelHaveBomDto> GetInventoryModels(List<OrderDto> orderDtos)
         {
-            List<InventoryModelDto> datas = new List<InventoryModelDto>();
+            List<InventoryModelHaveBomDto> datas = new List<InventoryModelHaveBomDto>();
             foreach (OrderDto orderDto in orderDtos)
             {
                 var model = GetMaterialTree(orderDto.OrderProductNumber, "", 0);
@@ -54,7 +55,7 @@ namespace ZR.ServiceCore.Inventory.Services
         /// <param name="material2"></param>
         /// <param name="treeIndex"></param>
         /// <returns></returns>
-        private InventoryModelDto GetMaterialTree(string material1, string material2, int treeIndex)
+        private InventoryModelHaveBomDto GetMaterialTree(string material1, string material2, int treeIndex)
         {
             //父级
             var parent = Context.Queryable<T_ENG_BOM>()
@@ -68,7 +69,7 @@ namespace ZR.ServiceCore.Inventory.Services
                 .LeftJoin<T_STK_INSTOCKENTRY>((a, b, c, d, e, f, g, h, i) => a.Fmaterialid == i.Fmaterialid)
                 .LeftJoin<T_STK_INSTOCK>((a, b, c, d, e, f, g, h, i, j) => i.Fid == j.Fid)
                 .Where((a, b, c, d, e, f, g, h, i, j) => b.Fnumber == material1)
-                .Select((a, b, c, d, e, f, g, h, i, j) => new InventoryModelDto()
+                .Select((a, b, c, d, e, f, g, h, i, j) => new InventoryModelHaveBomDto()
                 {
                     TreeIndex = treeIndex,
                     Material = b.Fnumber,
@@ -107,7 +108,7 @@ namespace ZR.ServiceCore.Inventory.Services
                     .LeftJoin<T_PUR_PRICELIST>((a, b, c, d, e, f, g, h, i, j, k, l) => i.Fid == l.Fid)
                     .Where((a, b, c, d, e, f, g, h, i, j, k, l) => b.Fnumber == material1 && a.Fid == bomId)
                     .OrderBy((a, b, c, d, e, f, g, h, i, j, k, l) => l.Fapprovedate, OrderByType.Desc)
-                    .Select((a, b, c, d, e, f, g, h, i, j, k, l) => new InventoryModelDto()
+                    .Select((a, b, c, d, e, f, g, h, i, j, k, l) => new InventoryModelHaveBomDto()
                     {
                         TreeIndex = treeIndex,
                         Material = b.Fnumber,
@@ -137,7 +138,7 @@ namespace ZR.ServiceCore.Inventory.Services
                 .ToList();
 
             treeIndex++;
-            List<InventoryModelDto> childDatas = new List<InventoryModelDto>();
+            List<InventoryModelHaveBomDto> childDatas = new List<InventoryModelHaveBomDto>();
             foreach (string childMaterial in childMaterialList)
             {
                 var child = GetMaterialTree(childMaterial, material1, treeIndex);
@@ -162,7 +163,7 @@ namespace ZR.ServiceCore.Inventory.Services
         /// <param name="totalPrice"></param>
         /// <param name="addPurCost"></param>
         /// <param name="totalDemand"></param>
-        private void Calculate(InventoryModelDto data, decimal orderQuantity, out decimal minCount, out decimal addPurQuantity, out decimal totalPrice, out decimal addPurCost, out decimal totalDemand)
+        private void Calculate(InventoryModelHaveBomDto data, decimal orderQuantity, out decimal minCount, out decimal addPurQuantity, out decimal totalPrice, out decimal addPurCost, out decimal totalDemand)
         {
             minCount = 0;
             addPurQuantity = 0;
@@ -221,11 +222,11 @@ namespace ZR.ServiceCore.Inventory.Services
         /// </summary>
         /// <param name="orderDtos"></param>
         /// <returns></returns>
-        public List<InventoryModelDto> ExportToExcelHaveBom(List<OrderDto> orderDtos)
+        public List<InventoryModelHaveBomDto> ExportToExcelHaveBom(List<OrderDto> orderDtos)
         {
-            List<InventoryModelDto> datas = GetInventoryModels(orderDtos);
+            List<InventoryModelHaveBomDto> datas = GetInventoryModels(orderDtos);
 
-            List<InventoryModelDto> excelData = new List<InventoryModelDto>();
+            List<InventoryModelHaveBomDto> excelData = new List<InventoryModelHaveBomDto>();
 
             // 开始遍历树形结构  
             foreach (var data in datas)
@@ -241,10 +242,10 @@ namespace ZR.ServiceCore.Inventory.Services
         /// </summary>
         /// <param name="node"></param>
         /// <param name="excelData"></param>
-        private void TraverseTreeHaveBom(InventoryModelDto node, List<InventoryModelDto> excelData)
+        private void TraverseTreeHaveBom(InventoryModelHaveBomDto node, List<InventoryModelHaveBomDto> excelData)
         {
             // 添加当前节点的数据到当前行
-            InventoryModelDto currentRow = new InventoryModelDto();
+            InventoryModelHaveBomDto currentRow = new InventoryModelHaveBomDto();
             currentRow.TreeIndex = node.TreeIndex;
             currentRow.Material = node.Material;
             currentRow.MaterialName = node.MaterialName;
@@ -277,7 +278,7 @@ namespace ZR.ServiceCore.Inventory.Services
         /// 有BOM查询后插入库存模型记录表
         /// </summary>
         /// <param name="datas"></param>
-        private void InsertRecordHaveBom(List<InventoryModelDto> datas)
+        private void InsertRecordHaveBom(List<InventoryModelHaveBomDto> datas)
         {
             List<T_RCD_INVENTORYMODEL> excelData = new List<T_RCD_INVENTORYMODEL>();
 
@@ -297,7 +298,7 @@ namespace ZR.ServiceCore.Inventory.Services
         /// <param name="node"></param>
         /// <param name="excelData"></param>
         /// <param name="groupId"></param>
-        private void GetRecordHaveBom(InventoryModelDto node, List<T_RCD_INVENTORYMODEL> excelData, string groupId)
+        private void GetRecordHaveBom(InventoryModelHaveBomDto node, List<T_RCD_INVENTORYMODEL> excelData, string groupId)
         {
             T_RCD_INVENTORYMODEL currentRow = new T_RCD_INVENTORYMODEL();
             currentRow.Id = Guid.NewGuid().ToString("N");
@@ -329,6 +330,127 @@ namespace ZR.ServiceCore.Inventory.Services
                     GetRecordHaveBom(child, excelData, groupId);
                 }
             }
+        }
+
+        /// <summary>
+        /// 获取无BOM查询下拉数据源
+        /// </summary>
+        /// <returns></returns>
+        public object GetDropDownListNotHaveBom()
+        {
+            //物料分组
+            var materialGroupList = Context.Queryable<T_BD_MATERIALGROUP_L>()
+                .Select(d => new
+                {
+                    value = d.Fid,
+                    label = d.Fname
+                })
+                .ToList();
+
+            //物料属性
+            var materialAttributeList = Context.Queryable<T_META_FORMENUM>()
+                .LeftJoin<T_META_FORMENUM_L>((a, b) => a.Fid == b.Fid)
+                .LeftJoin<T_META_FORMENUMITEM>((a, b, c) => a.Fid == c.Fid)
+                .LeftJoin<T_META_FORMENUMITEM_L>((a, b, c, d) => c.Fenumid == d.Fenumid)
+                .Where((a, b, c, d) => b.Fname == "BD_物料属性")
+                .OrderBy((a, b, c, d) => c.Fseq, OrderByType.Asc)
+                .Select((a, b, c, d) => new
+                {
+                    value = c.Fvalue,
+                    label = d.Fcaption
+                })
+                .ToList();
+
+            //存货类别
+            var inventoryCategoryList = Context.Queryable<T_BD_MATERIALCATEGORY_L>()
+                .Select(d => new
+                {
+                    value = d.Fcategoryid,
+                    label = d.Fname
+                })
+                .ToList();
+
+            var data = new
+            {
+                MaterialGroups = materialGroupList,
+                MaterialAttributes = materialAttributeList,
+                InventoryCategories = inventoryCategoryList
+            };
+
+            return data;
+        }
+
+        /// <summary>
+        /// 查询无BOM库存模型
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <param name="pagerInfo"></param>
+        /// <returns></returns>
+        public PagedInfo<InventoryModelNotHaveBomDto> GetNotHaveBomInventoryModelList(NotHaveBomDto dto, PagerInfo pagerInfo)
+        {
+            var query1 = Context.Queryable<T_BD_MATERIAL>()
+                .LeftJoin<T_BD_MATERIAL_L>((a, b) => a.Fmaterialid == b.Fmaterialid)
+                .LeftJoin<T_BD_MATERIALBASE>((a, b, c) => a.Fmaterialid == c.Fmaterialid)
+                .LeftJoin<T_STK_INVENTORY>((a, b, c, d) => a.Fmaterialid == d.Fmaterialid)
+                .LeftJoin<T_ORG_ORGANIZATIONS>((a, b, c, d, e) => d.Fstockorgid == e.Forgid)
+                .LeftJoin<T_ORG_ORGANIZATIONS_L>((a, b, c, d, e, f) => e.Forgid == f.Forgid)
+                .LeftJoin<T_BD_STOCK_L>((a, b, c, d, e, f, g) => d.Fstockid == g.Fstockid)
+                .LeftJoin<T_BD_UNIT_L>((a, b, c, d, e, f, g, h) => d.Fstockunitid == h.Funitid)
+                .LeftJoin<T_BD_MATERIALGROUP_L>((a, b, c, d, e, f, g, h, i) => a.Fmaterialgroup == i.Fid)
+                .LeftJoin<T_BD_MATERIALCATEGORY_L>((a, b, c, d, e, f, g, h, i, j) => c.Fcategoryid == j.Fcategoryid)
+                //.LeftJoin<T_STK_INSTOCKENTRY>((a, b, c, d, e, f, g, h, i, j, l) => a.Fmaterialid == l.Fmaterialid)
+                //.LeftJoin<T_STK_INSTOCK>((a, b, c, d, e, f, g, h, i, j, l, m) => l.Fid == m.Fid)
+                .WhereIF(dto.MaterialGroup.HasValue, (a, b, c, d, e, f, g, h, i, j) => a.Fmaterialgroup == dto.MaterialGroup)
+                .WhereIF(!string.IsNullOrEmpty(dto.MaterialModel), (a, b, c, d, e, f, g, h, i, j) => b.Fname.Contains(dto.MaterialModel) || b.Fspecification.Contains(dto.MaterialModel))
+                .WhereIF(!string.IsNullOrEmpty(dto.MaterialAttribute), (a, b, c, d, e, f, g, h, i, j) => c.Ferpclsid == dto.MaterialAttribute)
+                .WhereIF(dto.InventoryCategory.HasValue, (a, b, c, d, e, f, g, h, i, j) => c.Fcategoryid == dto.InventoryCategory.Value)
+                .Where((a, b, c, d, e, f, g, h, i, j) => !string.IsNullOrEmpty(f.Fname))
+                .Select((a, b, c, d, e, f, g, h, i, j) => new InventoryModelNotHaveBomDto
+                {
+                    Organization = f.Fname,
+                    Warehouse = g.Fname,
+                    MaterialGroup = i.Fname,
+                    Material = a.Fnumber,
+                    MaterialName = b.Fname,
+                    SpecificationAndModel = b.Fspecification,
+                    IsDull = SqlFunc.IF(b.FRdirCxdm == "呆滞").Return("是").End("否"),
+                    MaterialAttribute = c.Ferpclsid,
+                    InventoryCategory = j.Fname,
+                    InventoryQty = SqlFunc.IF(string.IsNullOrEmpty(d.Fbaseqty.ToString())).Return(0)
+                            .End(d.Fbaseqty),
+                    Unit = h.Fname,
+                    //EntryTime = m.Fdate.ToString("yyyy-MM-dd")
+                });
+
+            var query2 = Context.Queryable<T_META_FORMENUM>()
+                .LeftJoin<T_META_FORMENUM_L>((a, b) => a.Fid == b.Fid)
+                .LeftJoin<T_META_FORMENUMITEM>((a, b, c) => a.Fid == c.Fid)
+                .LeftJoin<T_META_FORMENUMITEM_L>((a, b, c, d) => c.Fenumid == d.Fenumid)
+                .Where((a, b, c, d) => b.Fname == "BD_物料属性")
+                .Select((a, b, c, d) => new
+                {
+                    c.Fvalue,
+                    d.Fcaption
+                });
+
+            var query = query1.LeftJoin(query2, (x, y) => x.MaterialAttribute == y.Fvalue)
+                .OrderBy((x, y) => x.Material, OrderByType.Asc)
+                .Select((x, y) => new InventoryModelNotHaveBomDto
+                {
+                    Organization = x.Organization,
+                    Warehouse = x.Warehouse,
+                    MaterialGroup = x.MaterialGroup,
+                    Material = x.Material,
+                    MaterialName = x.MaterialName,
+                    SpecificationAndModel = x.SpecificationAndModel,
+                    IsDull = x.IsDull,
+                    MaterialAttribute = y.Fcaption,
+                    InventoryCategory = x.InventoryCategory,
+                    InventoryQty = x.InventoryQty,
+                    Unit = x.Unit
+                });
+
+            return query.ToPage(pagerInfo);
         }
     }
 }

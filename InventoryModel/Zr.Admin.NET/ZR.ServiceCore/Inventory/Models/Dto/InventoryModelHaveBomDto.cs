@@ -3,9 +3,9 @@
 namespace ZR.ServiceCore.Inventory.Models.Dto
 {
     /// <summary>
-    /// 库存模型
+    /// 库存模型有BOM
     /// </summary>
-    public class InventoryModelDto
+    public class InventoryModelHaveBomDto
     {
         /// <summary>
         /// 层级
@@ -81,6 +81,6 @@ namespace ZR.ServiceCore.Inventory.Models.Dto
         /// 子数据
         /// </summary>
         [ExcelIgnore(true)]
-        public List<InventoryModelDto> Children {  get; set; }
+        public List<InventoryModelHaveBomDto> Children {  get; set; }
     }
 }

@@ -61,5 +61,36 @@ namespace ZR.Admin.WebApi.Controllers.Inventory
             string sFileName = ExportExcel(list, "库存模型", "库存模型");
             return SUCCESS(new { path = "/export/" + sFileName, fileName = sFileName });
         }
+
+        /// <summary>
+        /// 获取无BOM查询下拉数据源
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet("GetDropDownListNotHaveBom")]
+        public IActionResult GetDropDownListNotHaveBom()
+        {
+            var data = InventoryModelService.GetDropDownListNotHaveBom();
+
+            return SUCCESS(data);
+        }
+
+        /// <summary>
+        /// 查询无BOM库存模型
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <param name="pagerInfo"></param>
+        /// <returns></returns>
+        [HttpGet("GetNotHaveBomInventoryModelList")]
+        public IActionResult GetNotHaveBomInventoryModelList([FromQuery] NotHaveBomDto dto, [FromQuery] PagerInfo pagerInfo)
+        {
+            if (dto == null || (dto.MaterialGroup == null && dto.MaterialModel == null && dto.MaterialAttribute == null && dto.InventoryCategory == null))
+            {
+                return ToResponse(ApiResult.Error(101, "请求参数为空，请输入查询条件！"));
+            }
+
+            var list = InventoryModelService.GetNotHaveBomInventoryModelList(dto, pagerInfo);
+
+            return SUCCESS(list);
+        }
     }
 }

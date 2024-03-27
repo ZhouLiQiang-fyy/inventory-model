@@ -33,6 +33,9 @@
         <el-button type="primary" icon="search" @click="handleQuery">{{ $t('btn.search') }}</el-button>
       </el-col>
       <el-col :span="1.5">
+        <el-button icon="refresh" @click="resetQuery">重置清空</el-button>
+      </el-col>
+      <el-col :span="1.5">
         <el-button type="warning" plain icon="download" @click="handleExportToExcel">导出Excel</el-button>
       </el-col>
     </el-row>
@@ -124,6 +127,13 @@ function getList() {
     total.value = response.data.totalNum
     loading.value = false
   })
+}
+
+/** 重置清空 */
+function resetQuery() {
+  orderDataList.value = []
+  inventoryDetailList.value = []
+  total.value = 0
 }
 
 /** 导出库存模型 */

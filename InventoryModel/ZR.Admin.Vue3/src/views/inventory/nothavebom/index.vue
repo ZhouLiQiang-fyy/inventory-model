@@ -49,6 +49,9 @@
         <el-button type="primary" icon="search" @click="handleQuery">{{ $t('btn.search') }}</el-button>
       </el-col>
       <el-col :span="1.5">
+        <el-button icon="refresh" @click="resetQuery">重置清空</el-button>
+      </el-col>
+      <el-col :span="1.5">
         <el-button type="warning" plain icon="download" @click="handleExportToExcel">导出Excel</el-button>
       </el-col>
     </el-row>
@@ -142,7 +145,6 @@ function getList() {
   queryParams.value.notHaveBomDtoStr = JSON.stringify(conditionDataList.value)
 
   getNotHaveBomInventoryModelList(queryParams.value).then((res) => {
-    console.log(res.data)
     inventoryDetailList.value = res.data.result
     total.value = res.data.totalNum
     loading.value = false
@@ -153,6 +155,13 @@ function getList() {
 function handleQuery() {
   queryParams.value.pageNum = 1
   getList()
+}
+
+/** 重置清空 */
+function resetQuery() {
+  conditionDataList.value = []
+  inventoryDetailList.value = []
+  total.value = 0
 }
 
 /** 导出库存模型 */

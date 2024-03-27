@@ -9,7 +9,7 @@ export function getInventoryModelList(query) {
 	})
 }
 
-// 导出库存模型
+// 导出有BOM库存模型
 export function exportToExcelHaveBom(query) {
 	return request({
 		url: '/inventory/ExportToExcelHaveBom?orderDtoStr=' + query,
@@ -31,5 +31,13 @@ export function getNotHaveBomInventoryModelList(query) {
 		url: '/inventory/GetNotHaveBomInventoryModelList',
 		method: 'get',
 		params: query
+	})
+}
+
+// 导出无BOM库存模型
+export function exportToExcelNotHaveBom(query) {
+	return request({
+		url: '/inventory/ExportToExcelNotHaveBom?notHaveBomDtoStr=' + query,
+		method: 'get'
 	})
 }

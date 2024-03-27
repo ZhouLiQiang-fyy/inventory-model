@@ -32,7 +32,7 @@ namespace ZR.Admin.WebApi.Controllers.Inventory
         {
             if (string.IsNullOrEmpty(orderDtoStr))
             {
-                return ToResponse(ApiResult.Error(101, "请求参数为空！"));
+                return ToResponse(ApiResult.Error(101, "请求参数为空，请新增查询条件！"));
             }
 
             List<OrderDto> orderDtos = JsonConvert.DeserializeObject<List<OrderDto>>(orderDtoStr);
@@ -58,7 +58,7 @@ namespace ZR.Admin.WebApi.Controllers.Inventory
 
             var list = InventoryModelService.ExportToExcelHaveBom(orderDtos);
 
-            string sFileName = ExportExcel(list, "库存模型", "库存模型");
+            string sFileName = ExportExcel(list, "有BOM库存模型", "有BOM库存模型");
             return SUCCESS(new { path = "/export/" + sFileName, fileName = sFileName });
         }
 
@@ -77,20 +77,42 @@ namespace ZR.Admin.WebApi.Controllers.Inventory
         /// <summary>
         /// 查询无BOM库存模型
         /// </summary>
-        /// <param name="dto"></param>
+        /// <param name="notHaveBomDtoStr"></param>
         /// <param name="pagerInfo"></param>
         /// <returns></returns>
         [HttpGet("GetNotHaveBomInventoryModelList")]
-        public IActionResult GetNotHaveBomInventoryModelList([FromQuery] NotHaveBomDto dto, [FromQuery] PagerInfo pagerInfo)
+        public IActionResult GetNotHaveBomInventoryModelList(string notHaveBomDtoStr, [FromQuery] PagerInfo pagerInfo)
         {
-            if (dto == null || (dto.MaterialGroup == null && dto.MaterialModel == null && dto.MaterialAttribute == null && dto.InventoryCategory == null))
+            if (string.IsNullOrEmpty(notHaveBomDtoStr))
             {
-                return ToResponse(ApiResult.Error(101, "请求参数为空，请输入查询条件！"));
+                return ToResponse(ApiResult.Error(101, "请求参数为空，请新增查询条件！"));
             }
 
-            var list = InventoryModelService.GetNotHaveBomInventoryModelList(dto, pagerInfo);
+            List<NotHaveBomDto> dtos = JsonConvert.DeserializeObject<List<NotHaveBomDto>>(notHaveBomDtoStr);
+
+            var list = InventoryModelService.GetNotHaveBomInventoryModelList(dtos, pagerInfo);
 
             return SUCCESS(list);
+        }
+
+        /// <summary>
+        /// 导出无BOM库存模型
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet("ExportToExcelNotHaveBom")]
+        public IActionResult ExportToExcelNotHaveBom(string notHaveBomDtoStr)
+        {
+            if (string.IsNullOrEmpty(notHaveBomDtoStr))
+            {
+                return ToResponse(ApiResult.Error(101, "请求参数为空！"));
+            }
+
+            List<NotHaveBomDto> dtos = JsonConvert.DeserializeObject<List<NotHaveBomDto>>(notHaveBomDtoStr);
+
+            var list = InventoryModelService.ExportToExcelNotHaveBom(dtos);
+
+            string sFileName = ExportExcel(list, "无BOM库存模型", "无BOM库存模型");
+            return SUCCESS(new { path = "/export/" + sFileName, fileName = sFileName });
         }
     }
 }

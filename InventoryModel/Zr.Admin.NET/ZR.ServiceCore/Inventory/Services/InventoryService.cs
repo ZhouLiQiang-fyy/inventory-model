@@ -383,10 +383,27 @@ namespace ZR.ServiceCore.Inventory.Services
         /// <summary>
         /// 查询无BOM库存模型
         /// </summary>
-        /// <param name="dto"></param>
+        /// <param name="dtos"></param>
         /// <param name="pagerInfo"></param>
         /// <returns></returns>
-        public PagedInfo<InventoryModelNotHaveBomDto> GetNotHaveBomInventoryModelList(NotHaveBomDto dto, PagerInfo pagerInfo)
+        public PagedInfo<InventoryModelNotHaveBomDto> GetNotHaveBomInventoryModelList(List<NotHaveBomDto> dtos, PagerInfo pagerInfo)
+        {
+            List<InventoryModelNotHaveBomDto> datas = new List<InventoryModelNotHaveBomDto>();
+            foreach (NotHaveBomDto dto in dtos)
+            {
+                var data = QueryNotHaveBomInventoryModelList(dto);
+                datas = datas.Concat(data).ToList();
+            }
+            
+            return datas.ListToPage(pagerInfo);
+        }
+
+        /// <summary>
+        /// 单条件查询无BOM库存模型
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        private List<InventoryModelNotHaveBomDto> QueryNotHaveBomInventoryModelList(NotHaveBomDto dto)
         {
             var query1 = Context.Queryable<T_BD_MATERIAL>()
                 .LeftJoin<T_BD_MATERIAL_L>((a, b) => a.Fmaterialid == b.Fmaterialid)
@@ -433,7 +450,7 @@ namespace ZR.ServiceCore.Inventory.Services
                     d.Fcaption
                 });
 
-            var query = query1.LeftJoin(query2, (x, y) => x.MaterialAttribute == y.Fvalue)
+            var data = query1.LeftJoin(query2, (x, y) => x.MaterialAttribute == y.Fvalue)
                 .OrderBy((x, y) => x.Material, OrderByType.Asc)
                 .Select((x, y) => new InventoryModelNotHaveBomDto
                 {
@@ -448,9 +465,27 @@ namespace ZR.ServiceCore.Inventory.Services
                     InventoryCategory = x.InventoryCategory,
                     InventoryQty = x.InventoryQty,
                     Unit = x.Unit
-                });
+                })
+                .ToList();
 
-            return query.ToPage(pagerInfo);
+            return data;
+        }
+
+        /// <summary>
+        /// 导出无BOM库存模型
+        /// </summary>
+        /// <param name="dtos"></param>
+        /// <returns></returns>
+        public List<InventoryModelNotHaveBomDto> ExportToExcelNotHaveBom(List<NotHaveBomDto> dtos)
+        {
+            List<InventoryModelNotHaveBomDto> datas = new List<InventoryModelNotHaveBomDto>();
+            foreach (NotHaveBomDto dto in dtos)
+            {
+                var data = QueryNotHaveBomInventoryModelList(dto);
+                datas = datas.Concat(data).ToList();
+            }
+
+            return datas;
         }
     }
 }

@@ -30,9 +30,16 @@ namespace ZR.ServiceCore.Inventory.Services.Iservices
         /// <summary>
         /// 查询无BOM库存模型
         /// </summary>
-        /// <param name="dto"></param>
+        /// <param name="dtos"></param>
         /// <param name="pagerInfo"></param>
         /// <returns></returns>
-        public PagedInfo<InventoryModelNotHaveBomDto> GetNotHaveBomInventoryModelList(NotHaveBomDto dto, PagerInfo pagerInfo);
+        public PagedInfo<InventoryModelNotHaveBomDto> GetNotHaveBomInventoryModelList(List<NotHaveBomDto> dtos, PagerInfo pagerInfo);
+
+        /// <summary>
+        /// 导出无BOM库存模型
+        /// </summary>
+        /// <param name="dtos"></param>
+        /// <returns></returns>
+        public List<InventoryModelNotHaveBomDto> ExportToExcelNotHaveBom(List<NotHaveBomDto> dtos);
     }
 }

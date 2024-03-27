@@ -6,11 +6,11 @@
       </el-row>
       <el-row :gutter="10" class="mb8">
         <el-col :span="1.5">
-          <el-button type="primary" plain icon="plus" @click="handleAddOrder" v-hasPermi="['system:dict:add']">{{ $t('btn.add') }}</el-button>
+          <el-button type="primary" plain icon="plus" @click="handleAddOrder">{{ $t('btn.add') }}</el-button>
         </el-col>
         <el-col :span="1.5">
-          <el-button type="danger" plain icon="delete" :disabled="multiple" @click="handleDeleteOrder" v-hasPermi="['system:dict:remove']">{{ $t('btn.delete') }}</el-button>
-      </el-col>
+          <el-button type="danger" plain icon="delete" :disabled="multiple" @click="handleDeleteOrder">{{ $t('btn.delete') }}</el-button>
+        </el-col>
       </el-row>
 			<el-table :data="orderDataList" border @selection-change="handleOrderSelectionChange">
         <el-table-column type="selection" width="50" align="center" />

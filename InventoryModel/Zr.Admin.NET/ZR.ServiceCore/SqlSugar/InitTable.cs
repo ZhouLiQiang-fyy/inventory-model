@@ -2,6 +2,7 @@
 using ZR.Model.Models;
 using ZR.Model.System;
 using ZR.Model.System.Generate;
+using ZR.ServiceCore.Inventory.Models;
 using ZR.ServiceCore.Model;
 
 namespace ZR.ServiceCore.SqlSugar
@@ -16,6 +17,8 @@ namespace ZR.ServiceCore.SqlSugar
         /// </summary>
         public static void InitDb()
         {
+            StaticConfig.CodeFirst_MySqlTableEngine = " InnoDB ";
+
             var db = DbScoped.SugarScope;
             //建库：如果不存在创建数据库存在不会重复创建 
             db.DbMaintenance.CreateDatabase();// 注意 ：Oracle和个别国产库需不支持该方法，需要手动建库 
@@ -52,6 +55,34 @@ namespace ZR.ServiceCore.SqlSugar
             db.CodeFirst.InitTables(typeof(EmailTpl));
             db.CodeFirst.InitTables(typeof(SmsCodeLog));
             db.CodeFirst.InitTables(typeof(EmailLog));
+
+            db.CodeFirst.InitTables(typeof(T_BD_MATERIAL));
+            db.CodeFirst.InitTables(typeof(T_BD_MATERIAL_L));
+            db.CodeFirst.InitTables(typeof(T_BD_MATERIALBASE));
+            db.CodeFirst.InitTables(typeof(T_BD_MATERIALCATEGORY));
+            db.CodeFirst.InitTables(typeof(T_BD_MATERIALCATEGORY_L));
+            db.CodeFirst.InitTables(typeof(T_BD_MATERIALGROUP));
+            db.CodeFirst.InitTables(typeof(T_BD_MATERIALGROUP_L));
+            db.CodeFirst.InitTables(typeof(T_BD_STOCK));
+            db.CodeFirst.InitTables(typeof(T_BD_STOCK_L));
+            db.CodeFirst.InitTables(typeof(T_BD_STOCKSTATUS));
+            db.CodeFirst.InitTables(typeof(T_BD_STOCKSTATUS_L));
+            db.CodeFirst.InitTables(typeof(T_BD_UNIT));
+            db.CodeFirst.InitTables(typeof(T_BD_UNIT_L));
+            db.CodeFirst.InitTables(typeof(T_ENG_BOM));
+            db.CodeFirst.InitTables(typeof(T_ENG_BOMCHILD));
+            db.CodeFirst.InitTables(typeof(T_META_FORMENUM));
+            db.CodeFirst.InitTables(typeof(T_META_FORMENUM_L));
+            db.CodeFirst.InitTables(typeof(T_META_FORMENUMITEM));
+            db.CodeFirst.InitTables(typeof(T_META_FORMENUMITEM_L));
+            db.CodeFirst.InitTables(typeof(T_ORG_ORGANIZATIONS));
+            db.CodeFirst.InitTables(typeof(T_ORG_ORGANIZATIONS_L));
+            db.CodeFirst.InitTables(typeof(T_PUR_PRICELIST));
+            db.CodeFirst.InitTables(typeof(T_PUR_PRICELISTENTRY));
+            db.CodeFirst.InitTables(typeof(T_RCD_INVENTORYMODEL));
+            db.CodeFirst.InitTables(typeof(T_STK_INSTOCK));
+            db.CodeFirst.InitTables(typeof(T_STK_INSTOCKENTRY));
+            db.CodeFirst.InitTables(typeof(T_STK_INVENTORY));
         }
     }
 }
